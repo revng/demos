@@ -21,6 +21,8 @@ RUN apt-get update -y && \
       nano \
       ninja-build \
       python3-pip \
+      python3.11 \
+      python3.11-venv \
       wget \
       zlib1g-dev \
       zstd \
