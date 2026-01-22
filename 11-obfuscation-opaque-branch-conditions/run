@@ -13,11 +13,11 @@ gcc -masm=intel -O1 -fno-inline -fno-asynchronous-unwind-tables -fno-exceptions 
 
 # Compile
 gcc -O1 -fno-inline -no-pie "${BINARY}".c -nostdlib -o "${BINARY}"
-FUNCTION="local_0x$(address_of "${BINARY}" add_or_shift):Code_x86_64"
+FUNCTION="local_0x$(address_of "${BINARY}" add_or_shift)_Code_x86_64"
 
 # Lift the binary with revng
 rm -rf "${RESUME_DIRECTORY}"
-revng artifact cleanup-ir --resume="${RESUME_DIRECTORY}" -o /dev/null "${BINARY}" --analyses=revng-initial-auto-analysis,revng-c-initial-auto-analysis
+revng artifact cleanup-ir --resume="${RESUME_DIRECTORY}" -o /dev/null "${BINARY}" --analyze
 
 function extract_the_function() {
   # extract the function we want

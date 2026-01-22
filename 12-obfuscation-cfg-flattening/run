@@ -14,7 +14,7 @@ wget https://rev.ng/downloads/"${BINARY}"
 
 # Lift the binary with revng
 rm -rf "${RESUME_DIRECTORY}"
-revng artifact cleanup-ir --resume="${RESUME_DIRECTORY}" -o /dev/null "${BINARY}" --analyses=revng-initial-auto-analysis,revng-c-initial-auto-analysis
+revng artifact cleanup-ir --progress --analyze --resume="${RESUME_DIRECTORY}" -o /dev/null "${BINARY}"
 
 # Build the CFG flattening pass
 g++ \
@@ -27,10 +27,10 @@ g++ \
     -g
 
 # Extract only the function we want to look at for the demo.
-# For a simpler one use --func="local_0x404050:Code_x86_64"
-# For a larger one use --func="local_0x401fb3:Code_x86_64"
-zstdcat "${RESUME_DIRECTORY}"/cleanup-ir/module.bc.zstd | \
-  "${LLVM_EXTRACT}" --func="local_0x401185:Code_x86_64" | \
+# For a simpler one use --func="local_0x404050_Code_x86_64"
+# For a larger one use --func="local_0x401fb3_Code_x86_64"
+zstdcat "${RESUME_DIRECTORY}"/cleanup-ir/functions.bc.zstd | \
+  "${LLVM_EXTRACT}" --func="local_0x401185_Code_x86_64" | \
   "${OPT}" -passes=strip -S -o original.ll
 
 "${OPT}" original.ll \
