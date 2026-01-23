@@ -17,4 +17,4 @@ sed 's/  my_free/  free/g' decompiled/functions.c > decompiled/functions.normali
 
 # Invoke codeql on the decompiled C code
 codeql database create --overwrite codeql.db --language=cpp --command='gcc -c decompiled/functions.normalized.c -o /dev/null'
-codeql database analyze codeql.db --download codeql/cpp-queries --verbose --format=csv --output=codeql.output.csv --threads=16 --rerun
+codeql database analyze codeql.db --download codeql/cpp-queries:Critical/UseAfterFree.ql --verbose --format=csv --output=codeql.output.csv --threads=16 --rerun
