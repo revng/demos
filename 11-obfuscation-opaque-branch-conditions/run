@@ -30,13 +30,13 @@ function extract_the_function() {
 
 # Extract the cleaned up LLVM IR.
 # At this stage the obfuscation is still present
-zstdcat "${RESUME_DIRECTORY}"/cleanup-ir/module.bc.zstd | \
+zstdcat "${RESUME_DIRECTORY}"/cleanup-ir/functions.bc.zstd | \
   extract_the_function > obfuscated.ll
 
 # Apply -O2 optimization pipeline.
 # This triggers inlining, constant propagation, and CFG simplification to remove
 # dead branches, resulting in deobfuscated code.
-zstdcat "${RESUME_DIRECTORY}"/cleanup-ir/module.bc.zstd | \
+zstdcat "${RESUME_DIRECTORY}"/cleanup-ir/functions.bc.zstd | \
   # run O2 optimization pipeline, to deobfuscate the branch
   "${OPT}" -O2 | \
   extract_the_function > deobfuscated.ll

@@ -9,7 +9,7 @@ RESUME="$2"
 function extract() {
   STEP="$1"
   FUNC="$2"
-  zstdcat "${RESUME}"/"${STEP}"/module.bc.zstd | \
+  zstdcat "${RESUME}"/"${STEP}"/*.bc.zstd | \
     # Make very minimal cleanup on it with off-the-shelf LLVM passes
     "${OPT}" --enable-new-pm=false -dse | \
     # Extract the function we want

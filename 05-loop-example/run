@@ -27,7 +27,7 @@ g++ \
     $("${LLVM_CONFIG}" --cxxflags --ldflags) \
     -g
 
-zstdcat resume/cleanup-ir/module.bc.zstd | \
+zstdcat resume/cleanup-ir/functions.bc.zstd | \
     "${OPT}" \
     -load-pass-plugin="analysis/libLoopInfo.so" \
     -passes="LoopInfo" \
