@@ -4,22 +4,15 @@
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/PassManager.h"
 #include "llvm/IR/Verifier.h"
+#include "llvm/Passes/PassBuilder.h"
+#include "llvm/Passes/PassPlugin.h"
 #include "llvm/Pass.h"
 
 using namespace llvm;
 
-class CFGFlatteningPass : public FunctionPass {
-
-public:
-  static char ID;
-
-  CFGFlatteningPass() : FunctionPass(ID) {}
-
-  bool runOnFunction(Function &F) override;
-};
-
-bool CFGFlatteningPass::runOnFunction(Function &F) {
+bool flatten(llvm::Function &F) {
 
   LLVMContext &C = F.getContext();
   IRBuilder<> Builder { C };
@@ -112,8 +105,60 @@ bool CFGFlatteningPass::runOnFunction(Function &F) {
   return true;
 }
 
-char CFGFlatteningPass::ID = 0;
+//
+// Pass for the legacy pass manager
+//
 
-using Register = RegisterPass<CFGFlatteningPass>;
+class LegacyCFGFlatteningPass : public FunctionPass {
+
+public:
+  static char ID;
+
+  LegacyCFGFlatteningPass() : FunctionPass(ID) {}
+
+  bool runOnFunction(Function &F) override {
+    return flatten(F);
+  }
+};
+
+char LegacyCFGFlatteningPass::ID = 0;
+
+using Register = RegisterPass<LegacyCFGFlatteningPass>;
 static Register X("flatten-cfg", "CFG Flattening Pass", true, true);
+
+//
+// Pass for the new pass manager
+//
+
+class CFGFlatteningPass : public PassInfoMixin<CFGFlatteningPass> {
+
+public:
+  PreservedAnalyses run(Function &F, FunctionAnalysisManager &FAM) {
+    flatten(F);
+    return PreservedAnalyses::none();
+  }
+
+  static void registerCallbacks(PassBuilder &PB) {
+    PB.registerPipelineParsingCallback(
+        [] (StringRef Name, FunctionPassManager &FPM,
+          ArrayRef<PassBuilder::PipelineElement>) {
+          if (Name == "flatten-cfg") {
+            FPM.addPass(CFGFlatteningPass());
+            return true;
+          }
+          return false;
+        });
+  }
+};
+
+extern "C"
+::llvm::PassPluginLibraryInfo LLVM_ATTRIBUTE_WEAK
+llvmGetPassPluginInfo() {
+  return {
+    LLVM_PLUGIN_API_VERSION,
+    "CFGFlattening",
+    "1.0",
+    CFGFlatteningPass::registerCallbacks
+  };
+}
 
