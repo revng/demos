@@ -1,9 +1,9 @@
 #include <stdlib.h>
 
-extern int local_main(int argc, const char ** argv);
+extern int local_main(int argc);
 
 int main(int argc, const char **argv) {
-  return local_main(argc, argv);
+  return local_main(argc);
 }
 
 void *dynamic_malloc(size_t size) {

@@ -1,20 +1,20 @@
-use-after-free.bin: use-after-free.c
-	gcc -O2 -fno-stack-protector -fno-optimize-sibling-calls use-after-free.c -o use-after-free.bin
+use-after-free: use-after-free.c
+	gcc -O2 use-after-free.c -o use-after-free
 
-use-after-free.ll: use-after-free.bin
-	revng artifact cleanup-ir --analyze --debug-names --progress use-after-free.bin -o use-after-free.ll
+use-after-free.bc: use-after-free
+	revng artifact cleanup-ir --analyze use-after-free --debug-names --progress | revng opt > use-after-free.bc
 
-cfg.dot: use-after-free.ll
-	opt-16 -passes=dot-cfg use-after-free.ll
+decompiled: use-after-free.bc
 
-use-after-free.bc: use-after-free.ll
-	clang-16 -O2 -fno-stack-protector support.c -Xclang -emit-llvm -S -o support.ll
-	llvm-link-16 use-after-free.ll support.ll -o use-after-free.bc
+cfg: use-after-free.bc
+	opt-16 -passes=strip,dot-cfg use-after-free.bc -o /dev/null
 
-run-klee: use-after-free.bc
-	klee --posix-runtime --libc=klee use-after-free.bc --sym-args 1 1 2
+klee: use-after-free.bc
+	@clang-16 -O2 support.c -Xclang -emit-llvm -c -o support.ll
+	@llvm-link-16 use-after-free.bc support.ll -o use-after-free.linked.bc --suppress-warnings
+	klee --warnings-only-to-file --external-call-warnings=none --posix-runtime --libc=klee use-after-free.linked.bc
 
 clean:
-	-rm -rf klee* *.ll *.bc *.bin .*.dot
+	-rm -rf use-after-free klee* *.bc *.ll .*.dot
 
-.PHONY: clean run-klee
+.PHONY: clean klee decompiled
