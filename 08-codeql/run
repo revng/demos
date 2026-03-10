@@ -6,18 +6,18 @@ source "${SCRIPT_DIR}/../common"
 cd "$SCRIPT_DIR"
 
 # Compile to binary, with optimizations
-gcc -O2 use-after-free.c -o use-after-free.bin
+gcc -O2 use-after-free.c -o use-after-free
 
 # Lift with revng generate all decompiled C code in a single tar.gz, and unpack it in a single directory
-revng artifact emit-recompilable-archive --analyze use-after-free.bin | tar xz -
+revng artifact emit-recompilable-archive --analyze use-after-free | tar xzf -
 
 # CodeQL can't see across functions by default. Unwrap calls to myfree.
-sed 's/  free_2/  free/g' decompiled/functions.c > decompiled/functions.normalized.c
+sed -i 's/  free_2/  free/g' decompiled/functions.c
 
 # Invoke codeql on the decompiled C code
 codeql database create --overwrite codeql.db \
   --language=cpp \
-  --command='gcc -c -w decompiled/functions.normalized.c -o /dev/null'
+  --command='gcc -c -w decompiled/functions.c -o /dev/null'
 codeql database analyze --rerun codeql.db \
   --download codeql/cpp-queries:Critical/UseAfterFree.ql \
   --verbose --format=csv --output=codeql.output.csv

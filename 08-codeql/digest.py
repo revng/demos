@@ -26,7 +26,7 @@ def main():
     with open("codeql.output.csv", "r") as f:
         elements = list(csv.reader(f, delimiter=",", quotechar='"'))
 
-    with open("decompiled/functions.normalized.c", "r") as f:
+    with open("decompiled/functions.c", "r") as f:
         source = f.read().splitlines()
 
     added_lines = 0;

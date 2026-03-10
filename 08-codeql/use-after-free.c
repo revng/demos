@@ -10,7 +10,7 @@ uint64_t do_stuff(uint64_t p) {
 
 NOINLINE
 uint64_t consume(uint64_t *p, uint64_t condition) {
-  if (condition == 42) {
+  if (condition) {
     free(p);
     // programmer forgot to return error code.
   }
@@ -21,6 +21,7 @@ uint64_t consume(uint64_t *p, uint64_t condition) {
 
 NOINLINE
 int main(int argc) {
-  uint64_t *p = malloc(sizeof(int));
+  uint64_t *p = malloc(sizeof(uint64_t));
+  *p = 8;
   return consume(p, argc & 0x1);
 }
